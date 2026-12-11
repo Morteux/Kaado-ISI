@@ -67,13 +67,13 @@
     for (const w of words) {
       const tr = document.createElement("tr");
       const left = document.createElement("td"), mid = document.createElement("td"), right = document.createElement("td");
-      renderKeigoForms(left, w.sonkei);
-      renderKeigoForms(right, w.kenjou);
+      // The table shows ます forms and no translations; falls back to the dictionary forms.
+      const [plain, sonkei, kenjou] = (window.KEIGO_VERBS_MASU || {})[w.jp] || [w.furi || w.jp, w.sonkei, w.kenjou];
+      renderKeigoForms(left, sonkei);
+      renderKeigoForms(right, kenjou);
       mid.className = "verb";
-      const jp = document.createElement("div"); jp.lang = "ja"; renderJapanese(jp, w, true);
-      const es = document.createElement("div"); es.className = "table-meaning"; es.textContent = meaning(w);
-      mid.append(jp, es);
-      if (w.note) { const n = document.createElement("div"); n.className = "table-note"; n.textContent = w.note; mid.append(n); }
+      mid.lang = "ja";
+      renderJapanese(mid, { jp: plain, furi: plain }, true);
       tr.append(left, mid, right);
       body.append(tr);
     }
