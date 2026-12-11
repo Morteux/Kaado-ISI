@@ -45,6 +45,16 @@
     }
   }
 
+  // Each alternative form ("A／B") goes on its own line, always with furigana.
+  function renderKeigoForms(el, forms) {
+    el.replaceChildren();
+    for (const form of String(forms || "—").split("／")) {
+      const line = document.createElement("div");
+      renderJapanese(line, { jp: form, furi: form }, true);
+      el.append(line);
+    }
+  }
+
   function selectedWords() {
     const lesson = $("lessonSelect").value, words = deckWords();
     return lesson === "all" ? words : words.filter(w => String(w.lesson) === lesson);
@@ -115,11 +125,13 @@
     flipped = true;
     // The answer side always shows furigana so the reading can be checked.
     renderJapanese($("backJp"), current, true);
+    // Keigo cards: 尊敬語 on the left, verb + translation in the centre, 謙譲語 on the right.
     const keigo = !!(current.sonkei || current.kenjou);
-    $("backKeigo").hidden = !keigo;
+    document.querySelector(".back-grid").classList.toggle("keigo", keigo);
+    $("colSonkei").hidden = $("colKenjou").hidden = !keigo;
     if (keigo) {
-      renderJapanese($("backSonkei"), { jp: current.sonkei, furi: current.sonkei }, true);
-      renderJapanese($("backKenjou"), { jp: current.kenjou, furi: current.kenjou }, true);
+      renderKeigoForms($("backSonkei"), current.sonkei);
+      renderKeigoForms($("backKenjou"), current.kenjou);
     }
     $("backMeaning").textContent = meaning(current);
     $("backNote").textContent = current.note || "";

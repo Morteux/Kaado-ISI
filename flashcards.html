@@ -6,7 +6,7 @@
 <title>Kaado ISI · Business Japanese Flashcards</title>
 <link rel="stylesheet" href="styles.css">
 <style>
-  body { max-width: 640px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  body { max-width: 760px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
   h1 { font-size: 1.4rem; margin: 0 0 4px; }
   .muted { color: var(--muted); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
@@ -19,9 +19,13 @@
   #front { font-size: 2.4rem; }
   #back { border-top: 1px solid var(--line); padding-top: 12px; }
   #backJp { font-size: 1.4rem; }
-  #backKeigo { display: grid; gap: 8px; margin-top: 8px; font-size: 1.25rem; }
-  #backKeigo[hidden] { display: none; }
-  .keigo-row { display: flex; gap: 12px; justify-content: center; align-items: baseline; flex-wrap: wrap; }
+  .back-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
+  .back-grid.keigo { grid-template-columns: 1fr 1.1fr 1fr; }
+  .keigo-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .keigo-col[hidden] { display: none; }
+  .keigo-form { font-size: 1.2rem; line-height: 2; }
+  .keigo-form div + div { border-top: 1px dashed var(--line); }
+  @media (max-width: 480px) { .keigo-form { font-size: 1rem; } }
   .keigo-label { font-size: .8rem; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
   rt { font-size: .45em; color: var(--accent); }
   #backMeaning { font-size: 1.1rem; }
@@ -55,13 +59,15 @@
   <div class="fc-card" id="card">
     <div id="front"></div>
     <div id="back" hidden>
-      <div id="backJp" lang="ja"></div>
-      <div id="backMeaning"></div>
-      <div id="backKeigo" hidden>
-        <div class="keigo-row"><span class="keigo-label" lang="ja">尊敬語</span><span id="backSonkei" lang="ja"></span></div>
-        <div class="keigo-row"><span class="keigo-label" lang="ja">謙譲語</span><span id="backKenjou" lang="ja"></span></div>
+      <div class="back-grid">
+        <div class="keigo-col" id="colSonkei" hidden><span class="keigo-label" lang="ja">尊敬語</span><div id="backSonkei" class="keigo-form" lang="ja"></div></div>
+        <div class="back-center">
+          <div id="backJp" lang="ja"></div>
+          <div id="backMeaning"></div>
+          <div id="backNote"></div>
+        </div>
+        <div class="keigo-col" id="colKenjou" hidden><span class="keigo-label" lang="ja">謙譲語</span><div id="backKenjou" class="keigo-form" lang="ja"></div></div>
       </div>
-      <div id="backNote"></div>
     </div>
   </div>
   <div class="row">
