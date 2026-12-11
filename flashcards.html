@@ -31,6 +31,7 @@
   #backMeaning { font-size: 1.1rem; }
   #backNote { font-size: .9rem; color: var(--muted); }
   a { color: var(--accent); }
+  #tableView { overflow-x: auto; }
   .keigo-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
   .keigo-table th, .keigo-table td { border: 1px solid var(--line); padding: 8px; text-align: center; vertical-align: middle; }
   .keigo-table th { background: var(--panel2); color: var(--muted); font-weight: 600; }
@@ -59,7 +60,7 @@
     <button class="fc-btn primary" id="startBtn">Review due cards</button>
     <button class="fc-btn" id="practiceBtn">Practice all</button>
     <button class="fc-btn" id="resetBtn">Reset progress</button>
-    <button class="fc-btn" id="tableBtn" type="button" hidden>Show table</button>
+    <button class="fc-btn" id="tableBtn" type="button">Keigo table</button>
   </div>
   <div id="tableView" hidden>
     <table class="keigo-table">
@@ -98,8 +99,8 @@
 </section>
 
 <script src="srs.js"></script>
-<script src="json/business-japanese.js"></script>
-<script src="json/keigo-verbs.js"></script>
-<script src="flashcards.js"></script>
+<script src="json/business-japanese.js?v=20261211"></script>
+<script src="json/keigo-verbs.js?v=20261211"></script>
+<script src="flashcards.js?v=20261211"></script>
 </body>
 </html>

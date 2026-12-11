@@ -63,9 +63,9 @@
   // Quick-reference table for decks with keigo forms.
   function renderTable() {
     const words = deckWords(), hasKeigo = words.some(w => w.sonkei || w.kenjou);
-    $("tableBtn").hidden = !hasKeigo;
+    // The button is always visible (also on mobile) and switches to the keigo deck when needed.
     if (!hasKeigo) { $("tableView").hidden = true; }
-    $("tableBtn").textContent = $("tableView").hidden ? "Show table" : "Hide table";
+    $("tableBtn").textContent = $("tableView").hidden ? "Keigo table" : "Hide table";
     const body = $("keigoTableBody");
     body.replaceChildren();
     if (!hasKeigo || $("tableView").hidden) return;
@@ -201,7 +201,12 @@
     for (const [id, deck] of Object.entries(DECKS)) $("deckSelect").add(new Option(deck.title, id));
     $("deckSelect").value = deckId;
     $("deckSelect").onchange = e => { deckId = e.target.value; try { localStorage.setItem(DECK_KEY, deckId); } catch {} renderLessons(); renderSummary(); renderTable(); };
-    $("tableBtn").onclick = () => { $("tableView").hidden = !$("tableView").hidden; renderTable(); };
+    $("tableBtn").onclick = () => {
+      if (deckId !== "keigo") { $("deckSelect").value = "keigo"; $("deckSelect").onchange({ target: $("deckSelect") }); $("tableView").hidden = false; }
+      else $("tableView").hidden = !$("tableView").hidden;
+      renderTable();
+      if (!$("tableView").hidden) $("tableView").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     $("lessonSelect").onchange = renderSummary;
     renderLessons();
     renderTable();
