@@ -1,0 +1,177 @@
+// Simple self-graded flashcards for Business Japanese vocabulary.
+// Reuses the KaadoSRS engine (srs.js); progress is stored separately from the main campaign.
+(function () {
+  "use strict";
+  const STORAGE_KEY = "kaado-isi-business-flashcards-v1";
+  const FURIGANA_KEY = "kaado-isi-business-flashcards-furigana";
+  // Each deck keeps its own card keys, so progress never mixes between decks.
+  const DECKS = {
+    business: { title: "Business vocabulary", words: (window.BUSINESS_JAPANESE_WORDS || []).map(w => ({ ...w, key: "business:" + w.jp })) },
+    keigo: { title: "Keigo verbs (尊敬語 · 謙譲語)", words: (window.KEIGO_VERBS || []).map(w => ({ ...w, key: "keigo:" + w.jp })) }
+  };
+  const DECK_KEY = "kaado-isi-flashcards-deck";
+  let deckId = DECKS[localStorage.getItem(DECK_KEY)] ? localStorage.getItem(DECK_KEY) : "business";
+  const deckWords = () => DECKS[deckId].words;
+  const $ = id => document.getElementById(id);
+
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch { store = {}; }
+  let queue = [], current = null, flipped = false, reversed = false, done = 0;
+  let showFurigana = localStorage.getItem(FURIGANA_KEY) !== "off";
+  const KANJI_RE = /[\u3400-\u9fff々]/;
+
+  // Parse "{漢字|かんじ}" groups into [text, ruby] pairs; plain text gets an empty ruby.
+  function furiganaParts(w) {
+    const source = w.furi || (KANJI_RE.test(w.jp) && ![...w.jp].some(ch => /[\u3040-\u30ff]/.test(ch)) ? "{" + w.jp + "|" + w.reading + "}" : w.jp);
+    const parts = [], re = /\{([^|}]+)\|([^}]+)\}/g;
+    let last = 0, m;
+    while ((m = re.exec(source))) {
+      if (m.index > last) parts.push([source.slice(last, m.index), ""]);
+      parts.push([m[1], m[2]]);
+      last = re.lastIndex;
+    }
+    if (last < source.length) parts.push([source.slice(last), ""]);
+    return parts;
+  }
+
+  function renderJapanese(el, w, withFurigana) {
+    el.replaceChildren();
+    for (const [text, ruby] of furiganaParts(w)) {
+      if (!ruby || !withFurigana) { el.append(text); continue; }
+      const r = document.createElement("ruby"), rt = document.createElement("rt");
+      rt.textContent = ruby;
+      r.append(text, rt);
+      el.append(r);
+    }
+  }
+
+  function selectedWords() {
+    const lesson = $("lessonSelect").value, words = deckWords();
+    return lesson === "all" ? words : words.filter(w => String(w.lesson) === lesson);
+  }
+
+  function renderLessons() {
+    const select = $("lessonSelect");
+    const lessons = [...new Set(deckWords().map(w => w.lesson).filter(Boolean))].sort((a, b) => a - b);
+    select.replaceChildren(new Option("All lessons", "all"));
+    for (const lesson of lessons) select.add(new Option("Lesson " + lesson, String(lesson)));
+    $("lessonLabel").hidden = !lessons.length;
+  }
+
+  function setFurigana(on) {
+    showFurigana = on;
+    try { localStorage.setItem(FURIGANA_KEY, on ? "on" : "off"); } catch {}
+    document.querySelectorAll(".furigana-toggle").forEach(b => { b.textContent = "Furigana: " + (on ? "on" : "off"); b.setAttribute("aria-pressed", String(on)); });
+    if (current && !reversed) renderJapanese($("front"), current, showFurigana);
+  }
+
+  const state = w => KaadoSRS.normalizeState(store[w.key], w.key);
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {} };
+  const list = v => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
+  const meaning = w => list(w.es).join(", ") || list(w.en).join(", ");
+
+  function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+    return items;
+  }
+
+  function dueCount(now = Date.now()) { return selectedWords().filter(w => KaadoSRS.isDue(state(w), now, w.key)).length; }
+
+  function renderSummary() {
+    const words = selectedWords();
+    const learned = words.filter(w => state(w).stage >= 3).length;
+    $("summary").textContent = words.length
+      ? `${words.length} cards · ${dueCount()} due · ${learned} learned (stage ≥ 3)`
+      : "This deck has no cards yet.";
+    $("startBtn").disabled = !dueCount();
+    $("practiceBtn").disabled = !words.length;
+  }
+
+  function start(all) {
+    const now = Date.now();
+    const words = selectedWords();
+    queue = shuffle(all ? [...words] : words.filter(w => KaadoSRS.isDue(state(w), now, w.key)));
+    done = 0;
+    $("menu").hidden = true;
+    $("study").hidden = false;
+    next();
+  }
+
+  function next() {
+    current = queue.shift() || null;
+    flipped = false;
+    if (!current) { finish(); return; }
+    if (reversed) $("front").textContent = meaning(current);
+    else renderJapanese($("front"), current, showFurigana);
+    $("front").lang = reversed ? "es" : "ja";
+    $("back").hidden = true;
+    $("grade").hidden = true;
+    $("flipBtn").hidden = false;
+    $("progress").textContent = `${done} done · ${queue.length + 1} left`;
+  }
+
+  function flip() {
+    if (!current || flipped) return;
+    flipped = true;
+    // The answer side always shows furigana so the reading can be checked.
+    renderJapanese($("backJp"), current, true);
+    const keigo = !!(current.sonkei || current.kenjou);
+    $("backKeigo").hidden = !keigo;
+    if (keigo) {
+      renderJapanese($("backSonkei"), { jp: current.sonkei, furi: current.sonkei }, true);
+      renderJapanese($("backKenjou"), { jp: current.kenjou, furi: current.kenjou }, true);
+    }
+    $("backMeaning").textContent = meaning(current);
+    $("backNote").textContent = current.note || "";
+    $("back").hidden = false;
+    $("flipBtn").hidden = true;
+    $("grade").hidden = false;
+  }
+
+  function grade(correct) {
+    if (!current || !flipped) return;
+    store[current.key] = KaadoSRS.reviewTransition({ previousState: state(current), key: current.key, correct, penalty: correct ? 0 : 1 });
+    save();
+    // Failed cards come back at the end of this session until answered correctly.
+    if (!correct) queue.push(current); else done++;
+    next();
+  }
+
+  function finish() {
+    $("study").hidden = true;
+    $("menu").hidden = false;
+    $("progressMessage").textContent = done ? `Session complete: ${done} cards reviewed.` : "";
+    renderSummary();
+  }
+
+  function resetProgress() {
+    if (!confirm("Reset all Business Japanese flashcard progress in this browser?")) return;
+    store = {}; save(); renderSummary();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $("startBtn").onclick = () => start(false);
+    $("practiceBtn").onclick = () => start(true);
+    $("flipBtn").onclick = flip;
+    $("card").onclick = flip;
+    $("againBtn").onclick = () => grade(false);
+    $("goodBtn").onclick = () => grade(true);
+    $("quitBtn").onclick = finish;
+    $("resetBtn").onclick = resetProgress;
+    for (const [id, deck] of Object.entries(DECKS)) $("deckSelect").add(new Option(deck.title, id));
+    $("deckSelect").value = deckId;
+    $("deckSelect").onchange = e => { deckId = e.target.value; try { localStorage.setItem(DECK_KEY, deckId); } catch {} renderLessons(); renderSummary(); };
+    $("lessonSelect").onchange = renderSummary;
+    renderLessons();
+    document.querySelectorAll(".furigana-toggle").forEach(b => { b.onclick = e => { e.stopPropagation(); setFurigana(!showFurigana); }; });
+    setFurigana(showFurigana);
+    $("directionToggle").onchange = e => { reversed = e.target.checked; };
+    document.addEventListener("keydown", e => {
+      if ($("study").hidden) return;
+      if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); flip(); }
+      else if (flipped && (e.key === "1" || e.key === "ArrowLeft")) grade(false);
+      else if (flipped && (e.key === "2" || e.key === "ArrowRight")) grade(true);
+    });
+    renderSummary();
+  });
+})();

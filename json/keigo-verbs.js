@@ -1,0 +1,31 @@
+// Keigo verbs for the standalone flashcards page: plain form -> 尊敬語 / 謙譲語.
+// Fields: jp, furi ({漢字|かな} groups), es[], sonkei, kenjou (same furigana syntax; "—" = no common form), note.
+window.KEIGO_VERBS = [
+  {jp:"行く", furi:"{行|い}く", es:["ir"], sonkei:"いらっしゃる／おいでになる", kenjou:"{参|まい}る／{伺|うかが}う"},
+  {jp:"来る", furi:"{来|く}る", es:["venir"], sonkei:"いらっしゃる／お{見|み}えになる／お{越|こ}しになる", kenjou:"{参|まい}る／{伺|うかが}う"},
+  {jp:"いる", es:["estar (personas)", "haber"], sonkei:"いらっしゃる／おいでになる", kenjou:"おる"},
+  {jp:"（名前）と言う", furi:"（{名前|なまえ}）と{言|い}う", es:["llamarse", "decir (un nombre)"], sonkei:"おっしゃる", kenjou:"{申|もう}す"},
+  {jp:"（意見）と言う", furi:"（{意見|いけん}）と{言|い}う", es:["decir (una opinión)"], sonkei:"おっしゃる", kenjou:"{申|もう}し{上|あ}げる"},
+  {jp:"見る", furi:"{見|み}る", es:["ver", "mirar"], sonkei:"ご{覧|らん}になる", kenjou:"{拝見|はいけん}する"},
+  {jp:"見せる", furi:"{見|み}せる", es:["mostrar", "enseñar"], sonkei:"お{見|み}せになる", kenjou:"お{目|め}にかける／ご{覧|らん}に{入|い}れる"},
+  {jp:"飲む", furi:"{飲|の}む", es:["beber"], sonkei:"{召|め}し{上|あ}がる", kenjou:"いただく"},
+  {jp:"食べる", furi:"{食|た}べる", es:["comer"], sonkei:"{召|め}し{上|あ}がる", kenjou:"いただく"},
+  {jp:"（事実）を知っている", furi:"（{事実|じじつ}）を{知|し}っている", es:["saber (un hecho)"], sonkei:"ご{存|ぞん}じだ", kenjou:"{存|ぞん}じている／{存|ぞん}じておる"},
+  {jp:"（人）を知っている", furi:"（{人|ひと}）を{知|し}っている", es:["conocer (a una persona)"], sonkei:"ご{存|ぞん}じだ", kenjou:"{存|ぞん}じ{上|あ}げている"},
+  {jp:"思う", furi:"{思|おも}う", es:["pensar", "creer"], sonkei:"お{思|おも}いになる", kenjou:"{存|ぞん}じる"},
+  {jp:"する", es:["hacer"], sonkei:"なさる", kenjou:"いたす"},
+  {jp:"くれる", es:["dar (a mí o a los míos)"], sonkei:"くださる", kenjou:"—"},
+  {jp:"あげる", es:["dar (a otra persona)"], sonkei:"—", kenjou:"{差|さ}し{上|あ}げる"},
+  {jp:"もらう", es:["recibir"], sonkei:"—", kenjou:"いただく／{頂戴|ちょうだい}する"},
+  {jp:"会う", furi:"{会|あ}う", es:["ver a alguien", "reunirse con"], sonkei:"お{会|あ}いになる", kenjou:"お{目|め}にかかる"},
+  {jp:"聞く", furi:"{聞|き}く", es:["escuchar", "preguntar"], sonkei:"お{聞|き}きになる", kenjou:"{伺|うかが}う／{拝聴|はいちょう}する", note:"伺う = preguntar; 拝聴する = escuchar"},
+  {jp:"尋ねる", furi:"{尋|たず}ねる", es:["preguntar"], sonkei:"お{尋|たず}ねになる", kenjou:"{伺|うかが}う"},
+  {jp:"ある", es:["haber", "tener (cosas)"], sonkei:"おありだ／おありになる", kenjou:"ござる（ございます）", note:"ござる es 丁重語 (forma cortés)"},
+  {jp:"寝る", furi:"{寝|ね}る", es:["dormir", "acostarse"], sonkei:"お{休|やす}みになる", kenjou:"—"},
+  {jp:"着る", furi:"{着|き}る", es:["ponerse (ropa)", "vestir"], sonkei:"お{召|め}しになる", kenjou:"—"},
+  {jp:"住んでいる", furi:"{住|す}んでいる", es:["vivir (en un lugar)"], sonkei:"お{住|す}まいだ／{住|す}んでいらっしゃる", kenjou:"{住|す}んでおる"},
+  {jp:"持つ", furi:"{持|も}つ", es:["tener", "llevar", "sostener"], sonkei:"お{持|も}ちになる", kenjou:"お{持|も}ちする"},
+  {jp:"死んだ", furi:"{死|し}んだ", es:["murió", "falleció"], sonkei:"お{亡|な}くなりになった／{亡|な}くなられた", kenjou:"—"},
+  {jp:"～だ", es:["ser (cópula, informal)"], sonkei:"～でいらっしゃる", kenjou:"～でござる", note:"でござる es 丁重語 (forma cortés)"},
+  {jp:"～です", es:["ser (cópula, cortés)"], sonkei:"～でいらっしゃいます", kenjou:"～でございます", note:"でございます es 丁重語 (forma cortés)"}
+];

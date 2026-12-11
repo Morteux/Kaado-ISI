@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaado ISI · Business Japanese Flashcards</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { max-width: 640px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  .fc-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); font-size: 1rem; cursor: pointer; }
+  .fc-btn:disabled { opacity: .45; cursor: default; }
+  .fc-btn.primary { border-color: var(--accent); }
+  .fc-btn.again { border-color: var(--red); }
+  .fc-btn.good { border-color: var(--green); }
+  .fc-card { min-height: 260px; padding: 28px 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  #front { font-size: 2.4rem; }
+  #back { border-top: 1px solid var(--line); padding-top: 12px; }
+  #backJp { font-size: 1.4rem; }
+  #backKeigo { display: grid; gap: 8px; margin-top: 8px; font-size: 1.25rem; }
+  #backKeigo[hidden] { display: none; }
+  .keigo-row { display: flex; gap: 12px; justify-content: center; align-items: baseline; flex-wrap: wrap; }
+  .keigo-label { font-size: .8rem; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+  rt { font-size: .45em; color: var(--accent); }
+  #backMeaning { font-size: 1.1rem; }
+  #backNote { font-size: .9rem; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<a href="index.html">← Kaado ISI</a>
+<h1>Kaado ISI · Flashcards</h1>
+<p class="muted" lang="es">Dale la vuelta a la tarjeta y evalúate con sinceridad.</p>
+
+<section id="menu">
+  <p id="summary"></p>
+  <div class="row">
+    <label class="muted">Deck <select id="deckSelect" class="fc-btn"></select></label>
+    <label class="muted" id="lessonLabel">Lesson <select id="lessonSelect" class="fc-btn"><option value="all">All lessons</option></select></label>
+    <button class="fc-btn furigana-toggle" type="button" aria-pressed="true">Furigana: on</button>
+  </div>
+  <label class="muted"><input type="checkbox" id="directionToggle"> Show meaning first</label>
+  <div class="row">
+    <button class="fc-btn primary" id="startBtn">Review due cards</button>
+    <button class="fc-btn" id="practiceBtn">Practice all</button>
+    <button class="fc-btn" id="resetBtn">Reset progress</button>
+  </div>
+  <p id="progressMessage" class="muted"></p>
+</section>
+
+<section id="study" hidden>
+  <p id="progress" class="muted"></p>
+  <div class="fc-card" id="card">
+    <div id="front"></div>
+    <div id="back" hidden>
+      <div id="backJp" lang="ja"></div>
+      <div id="backMeaning"></div>
+      <div id="backKeigo" hidden>
+        <div class="keigo-row"><span class="keigo-label" lang="ja">尊敬語</span><span id="backSonkei" lang="ja"></span></div>
+        <div class="keigo-row"><span class="keigo-label" lang="ja">謙譲語</span><span id="backKenjou" lang="ja"></span></div>
+      </div>
+      <div id="backNote"></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="fc-btn primary" id="flipBtn">Show answer (Space)</button>
+    <span id="grade" hidden>
+      <button class="fc-btn again" id="againBtn">Again (1)</button>
+      <button class="fc-btn good" id="goodBtn">Got it (2)</button>
+    </span>
+    <button class="fc-btn furigana-toggle" type="button" aria-pressed="true">Furigana: on</button>
+    <button class="fc-btn" id="quitBtn">End session</button>
+  </div>
+</section>
+
+<script src="srs.js"></script>
+<script src="json/business-japanese.js"></script>
+<script src="json/keigo-verbs.js"></script>
+<script src="flashcards.js"></script>
+</body>
+</html>
