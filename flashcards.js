@@ -55,6 +55,30 @@
     }
   }
 
+  // Quick-reference table for decks with keigo forms.
+  function renderTable() {
+    const words = deckWords(), hasKeigo = words.some(w => w.sonkei || w.kenjou);
+    $("tableBtn").hidden = !hasKeigo;
+    if (!hasKeigo) { $("tableView").hidden = true; }
+    $("tableBtn").textContent = $("tableView").hidden ? "Show table" : "Hide table";
+    const body = $("keigoTableBody");
+    body.replaceChildren();
+    if (!hasKeigo || $("tableView").hidden) return;
+    for (const w of words) {
+      const tr = document.createElement("tr");
+      const left = document.createElement("td"), mid = document.createElement("td"), right = document.createElement("td");
+      renderKeigoForms(left, w.sonkei);
+      renderKeigoForms(right, w.kenjou);
+      mid.className = "verb";
+      const jp = document.createElement("div"); jp.lang = "ja"; renderJapanese(jp, w, true);
+      const es = document.createElement("div"); es.className = "table-meaning"; es.textContent = meaning(w);
+      mid.append(jp, es);
+      if (w.note) { const n = document.createElement("div"); n.className = "table-note"; n.textContent = w.note; mid.append(n); }
+      tr.append(left, mid, right);
+      body.append(tr);
+    }
+  }
+
   function selectedWords() {
     const lesson = $("lessonSelect").value, words = deckWords();
     return lesson === "all" ? words : words.filter(w => String(w.lesson) === lesson);
@@ -172,9 +196,11 @@
     $("resetBtn").onclick = resetProgress;
     for (const [id, deck] of Object.entries(DECKS)) $("deckSelect").add(new Option(deck.title, id));
     $("deckSelect").value = deckId;
-    $("deckSelect").onchange = e => { deckId = e.target.value; try { localStorage.setItem(DECK_KEY, deckId); } catch {} renderLessons(); renderSummary(); };
+    $("deckSelect").onchange = e => { deckId = e.target.value; try { localStorage.setItem(DECK_KEY, deckId); } catch {} renderLessons(); renderSummary(); renderTable(); };
+    $("tableBtn").onclick = () => { $("tableView").hidden = !$("tableView").hidden; renderTable(); };
     $("lessonSelect").onchange = renderSummary;
     renderLessons();
+    renderTable();
     document.querySelectorAll(".furigana-toggle").forEach(b => { b.onclick = e => { e.stopPropagation(); setFurigana(!showFurigana); }; });
     setFurigana(showFurigana);
     $("directionToggle").onchange = e => { reversed = e.target.checked; };
