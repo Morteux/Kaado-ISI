@@ -20,7 +20,7 @@ window.KEIGO_VERBS = [
   {jp:"会う", furi:"{会|あ}う", es:["ver a alguien", "reunirse con"], sonkei:"お{会|あ}いになる", kenjou:"お{目|め}にかかる"},
   {jp:"聞く", furi:"{聞|き}く", es:["escuchar", "preguntar"], sonkei:"お{聞|き}きになる", kenjou:"{伺|うかが}う／{拝聴|はいちょう}する", note:"伺う = preguntar; 拝聴する = escuchar"},
   {jp:"尋ねる", furi:"{尋|たず}ねる", es:["preguntar"], sonkei:"お{尋|たず}ねになる", kenjou:"{伺|うかが}う"},
-  {jp:"ある", es:["haber", "tener (cosas)"], sonkei:"おありだ／おありになる", kenjou:"ござる（ございます）", note:"ござる es 丁重語 (forma cortés)"},
+  {jp:"ある", es:["haber", "tener (cosas)"], sonkei:"おありだ／おありになる", kenjou:"ござる（ございます）", note:"ございます es 丁重語 (forma cortés)"},
   {jp:"寝る", furi:"{寝|ね}る", es:["dormir", "acostarse"], sonkei:"お{休|やす}みになる", kenjou:"—"},
   {jp:"着る", furi:"{着|き}る", es:["ponerse (ropa)", "vestir"], sonkei:"お{召|め}しになる", kenjou:"—"},
   {jp:"住んでいる", furi:"{住|す}んでいる", es:["vivir (en un lugar)"], sonkei:"お{住|す}まいだ／{住|す}んでいらっしゃる", kenjou:"{住|す}んでおる"},
@@ -30,7 +30,8 @@ window.KEIGO_VERBS = [
   {jp:"～です", es:["ser (cópula, cortés)"], sonkei:"～でいらっしゃいます", kenjou:"～でございます", note:"でございます es 丁重語 (forma cortés)"}
 ];
 
-// ます-form versions for the quick-reference table, keyed by the plain form in KEIGO_VERBS.
+// ます-form versions used by the table and the flashcards, keyed by the plain form in KEIGO_VERBS.
+// ～だ stays informal on purpose.
 // Each value: [plain ます form, 尊敬語, 謙譲語] using the same {漢字|かな} furigana syntax.
 window.KEIGO_VERBS_MASU = {
   "行く": ["{行|い}きます", "いらっしゃいます／おいでになります", "{参|まい}ります／{伺|うかが}います"],
@@ -58,6 +59,6 @@ window.KEIGO_VERBS_MASU = {
   "住んでいる": ["{住|す}んでいます", "お{住|す}まいです／{住|す}んでいらっしゃいます", "{住|す}んでおります"],
   "持つ": ["{持|も}ちます", "お{持|も}ちになります", "お{持|も}ちします"],
   "死んだ": ["{死|し}にました", "お{亡|な}くなりになりました／{亡|な}くなられました", "—"],
-  "～だ": ["～です", "～でいらっしゃいます", "～でございます"],
+  "～だ": ["～だ", "～でいらっしゃる", "～でござる"],
   "～です": ["～です", "～でいらっしゃいます", "～でございます"]
 };

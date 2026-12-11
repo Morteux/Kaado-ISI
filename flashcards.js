@@ -7,7 +7,12 @@
   // Each deck keeps its own card keys, so progress never mixes between decks.
   const DECKS = {
     business: { title: "Business vocabulary", words: (window.BUSINESS_JAPANESE_WORDS || []).map(w => ({ ...w, key: "business:" + w.jp })) },
-    keigo: { title: "Keigo verbs (尊敬語 · 謙譲語)", words: (window.KEIGO_VERBS || []).map(w => ({ ...w, key: "keigo:" + w.jp })) }
+    // Keigo cards are shown in ます form (KEIGO_VERBS_MASU); the key keeps the dictionary form so progress is preserved.
+    keigo: { title: "Keigo verbs (尊敬語 · 謙譲語)", words: (window.KEIGO_VERBS || []).map(w => {
+      const masu = (window.KEIGO_VERBS_MASU || {})[w.jp];
+      const display = masu ? { furi: masu[0], sonkei: masu[1], kenjou: masu[2] } : {};
+      return { ...w, ...display, key: "keigo:" + w.jp };
+    }) }
   };
   const DECK_KEY = "kaado-isi-flashcards-deck";
   let deckId = DECKS[localStorage.getItem(DECK_KEY)] ? localStorage.getItem(DECK_KEY) : "business";
@@ -68,12 +73,11 @@
       const tr = document.createElement("tr");
       const left = document.createElement("td"), mid = document.createElement("td"), right = document.createElement("td");
       // The table shows ます forms and no translations; falls back to the dictionary forms.
-      const [plain, sonkei, kenjou] = (window.KEIGO_VERBS_MASU || {})[w.jp] || [w.furi || w.jp, w.sonkei, w.kenjou];
-      renderKeigoForms(left, sonkei);
-      renderKeigoForms(right, kenjou);
+      renderKeigoForms(left, w.sonkei);
+      renderKeigoForms(right, w.kenjou);
       mid.className = "verb";
       mid.lang = "ja";
-      renderJapanese(mid, { jp: plain, furi: plain }, true);
+      renderJapanese(mid, w, true);
       tr.append(left, mid, right);
       body.append(tr);
     }
