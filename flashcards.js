@@ -1,4 +1,4 @@
-// Simple self-graded flashcards (business vocabulary, keigo verbs, できる日本語 中級).
+// Simple self-graded flashcards (business vocabulary, keigo verbs, できる日本語 初中級 and 中級).
 // Reuses the KaadoSRS engine (srs.js); progress is stored separately from the main campaign.
 (function () {
   "use strict";
@@ -13,6 +13,12 @@
       const display = masu ? { furi: masu[0], sonkei: masu[1], kenjou: masu[2] } : {};
       return { ...w, ...display, key: "keigo:" + w.jp };
     }) },
+    // できる日本語 初中級: one lesson per textbook topic, labelled with its section titles.
+    shochukyu: { title: "できる日本語 初中級", words: (window.DEKIRU_SHOCHUKYU_WORDS || []).map(w => ({ ...w, key: "shochukyu:" + w.topic + ":" + w.jp })),
+      lessonName: n => {
+        const titles = window.DEKIRU_SHOCHUKYU_TOPIC_TITLES || {}, parts = [titles[n + "-1"], titles[n + "-2"]].filter(Boolean);
+        return "Topic " + n + (parts.length ? " · " + parts.join(" / ") : "");
+      } },
     // できる日本語 中級: one lesson per textbook topic.
     chukyu: { title: "できる日本語 中級", words: (window.DEKIRU_CHUKYU_WORDS || []).map(w => ({ ...w, key: "chukyu:" + w.lesson + ":" + w.jp })),
       lessonName: n => "Topic " + n }
