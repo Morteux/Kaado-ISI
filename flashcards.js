@@ -1,4 +1,4 @@
-// Simple self-graded flashcards for Business Japanese vocabulary.
+// Simple self-graded flashcards (business vocabulary, keigo verbs, できる日本語 初中級 and 中級).
 // Reuses the KaadoSRS engine (srs.js); progress is stored separately from the main campaign.
 (function () {
   "use strict";
@@ -12,7 +12,16 @@
       const masu = (window.KEIGO_VERBS_MASU || {})[w.jp];
       const display = masu ? { furi: masu[0], sonkei: masu[1], kenjou: masu[2] } : {};
       return { ...w, ...display, key: "keigo:" + w.jp };
-    }) }
+    }) },
+    // できる日本語 初中級: one lesson per textbook topic, labelled with its section titles.
+    shochukyu: { title: "できる日本語 初中級", words: (window.DEKIRU_SHOCHUKYU_WORDS || []).map(w => ({ ...w, key: "shochukyu:" + w.topic + ":" + w.jp })),
+      lessonName: n => {
+        const titles = window.DEKIRU_SHOCHUKYU_TOPIC_TITLES || {}, parts = [titles[n + "-1"], titles[n + "-2"]].filter(Boolean);
+        return "Topic " + n + (parts.length ? " · " + parts.join(" / ") : "");
+      } },
+    // できる日本語 中級: one lesson per textbook topic.
+    chukyu: { title: "できる日本語 中級", words: (window.DEKIRU_CHUKYU_WORDS || []).map(w => ({ ...w, key: "chukyu:" + w.lesson + ":" + w.jp })),
+      lessonName: n => "Topic " + n }
   };
   const DECK_KEY = "kaado-isi-flashcards-deck";
   let deckId = DECKS[localStorage.getItem(DECK_KEY)] ? localStorage.getItem(DECK_KEY) : "business";
@@ -92,7 +101,8 @@
     const select = $("lessonSelect");
     const lessons = [...new Set(deckWords().map(w => w.lesson).filter(Boolean))].sort((a, b) => a - b);
     select.replaceChildren(new Option("All lessons", "all"));
-    for (const lesson of lessons) select.add(new Option("Lesson " + lesson, String(lesson)));
+    const name = DECKS[deckId].lessonName || (n => "Lesson " + n);
+    for (const lesson of lessons) select.add(new Option(name(lesson), String(lesson)));
     $("lessonLabel").hidden = !lessons.length;
   }
 
